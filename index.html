@@ -58,6 +58,7 @@
   .desc { font-size: 13px; color: var(--sub); margin: 2px 0 0; }
   .foot { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 8px 14px; margin-top: auto; }
   .tag { font-size: 12px; color: var(--accent); }
+  .date { color: var(--sub); margin-left: 4px; font-variant-numeric: tabular-nums; }
   .share {
     border: 0; background: none; color: var(--sub); font: inherit; font-size: 13px;
     padding: 10px 8px; min-height: 44px; cursor: pointer; border-radius: 8px;
@@ -85,34 +86,39 @@
 <div id="toast" role="status"></div>
 
 <script>
-// 作品を足すときは、ここに1行足す（新しいものを上に）
+// 作品を足すときは、ここに1行足す。kind（マップ／ゲーム）と date（最後に直した日）があると、絞り込みと新しい順の並びに使われる
 const BASE = "https://vaseata.github.io";
 const WORKS = [
+  { id: "misaki3d",           tag: "三浦", kind: "マップ", date: "2026-12-10", title: "三崎3Dマップ",     desc: "三崎の町をドローンのように飛んで見る3D地図（試作）", url: BASE + "/miura-board/misaki3d/" },
+  { id: "yuhi-game-chase3d",  tag: "夕日の歌", kind: "ゲーム", date: "2026-12-10", title: "ベントレーで逃げる", desc: "三崎の商店街から黒いセダンを振り切る3Dゲーム（試作）", url: BASE + "/yuhi-no-uta-web/game-chase3d/" },
+  { id: "yuhi-game-cafe",     tag: "夕日の歌", kind: "ゲーム", date: "2026-11-30", title: "黄色いテントの喫茶店｜あそぶ", desc: "『夕日の歌』のミニゲーム集（夜のイカ釣りほか）", url: BASE + "/yuhi-no-uta-web/game-cafe/" },
   { id: "miura-a-guide",      tag: "三浦", title: "三浦A邸｜おうちを探検しよう", desc: "見取り図から起こした3Dのおうちガイド",          url: "https://miura-a-stay-guide.vaseata.chatgpt.site" },
-  { id: "miura-board",        tag: "三浦", title: "最近の三浦",          desc: "三浦A邸の近況ボード",                         url: BASE + "/miura-board/" },
-  { id: "miura-guide",        tag: "三浦", title: "三浦A邸 ガイドブック",   desc: "三崎・城ヶ島・三浦海岸の食べる・見る・体験する・買う", url: BASE + "/miura-board/guide/" },
-  { id: "miura-hana",         tag: "三浦", title: "三浦A邸 おすすめマップ", desc: "お店22軒の地図",                               url: BASE + "/miura-board/guide/hana.html" },
-  { id: "miura-map3d",        tag: "三浦", title: "三浦A邸 おすすめマップ（3D）", desc: "土地の高さと建物が立ち上がる地図",         url: BASE + "/miura-board/guide/map3d-preview.html" },
-  { id: "miura-history",      tag: "三浦", title: "三浦 歴史さんぽ",        desc: "歴史のゆかりの地29か所の3Dマップ",             url: BASE + "/miura-board/history/" },
-  { id: "miura-hazard",       tag: "三浦", title: "三浦A邸ハザードマップ",  desc: "合言葉つき（宿泊者向け）",                     url: BASE + "/miura-board/m/xjBud6bKpyJnzrbD/" },
+  { id: "miura-board",        tag: "三浦", title: "最近の三浦",          desc: "三浦A邸の近況ボード",                         date: "2026-12-11", url: BASE + "/miura-board/" },
+  { id: "miura-guide",        tag: "三浦", title: "三浦A邸 ガイドブック",   desc: "三崎・城ヶ島・三浦海岸の食べる・見る・体験する・買う", date: "2026-12-09", url: BASE + "/miura-board/guide/" },
+  { id: "miura-hana",         tag: "三浦", title: "三浦A邸 おすすめマップ", desc: "お店22軒の地図",                               kind: "マップ", date: "2026-10-14", url: BASE + "/miura-board/guide/hana.html" },
+  { id: "miura-map3d",        tag: "三浦", title: "三浦A邸 おすすめマップ（3D）", desc: "土地の高さと建物が立ち上がる地図",         kind: "マップ", date: "2026-11-14", url: BASE + "/miura-board/guide/map3d-preview.html" },
+  { id: "miura-history",      tag: "三浦", title: "三浦 歴史さんぽ",        desc: "歴史のゆかりの地29か所の3Dマップ",             kind: "マップ", date: "2026-11-14", url: BASE + "/miura-board/history/" },
+  { id: "miura-hazard",       tag: "三浦", title: "三浦A邸ハザードマップ",  desc: "合言葉つき（宿泊者向け）",                     kind: "マップ", date: "2026-11-14", url: BASE + "/miura-board/m/xjBud6bKpyJnzrbD/" },
   { id: "yokokuhen",          tag: "暮らしの道具", title: "予告編のつづき",         desc: "Cloudflare・サインインが必要",                 url: "https://yokokuhen-tsuzuki.yokokuhen-cloudflare.workers.dev" },
-  { id: "anime-catalog-web",  tag: "暮らしの道具", title: "アニメカタログ",      desc: "新番組・放送中・劇場アニメをポスターで見渡す", url: BASE + "/anime-catalog-web/" },
-  { id: "brew-timer",         tag: "暮らしの道具", title: "コーヒー抽出タイマー", desc: "Coffee Brew Timer v4",                        url: BASE + "/brew-timer/coffee-brew-timer-v4.html" },
+  { id: "anime-catalog-web",  tag: "暮らしの道具", title: "アニメカタログ",      desc: "新番組・放送中・劇場アニメをポスターで見渡す", date: "2026-12-12", url: BASE + "/anime-catalog-web/" },
+  { id: "brew-timer",         tag: "暮らしの道具", title: "コーヒー抽出タイマー", desc: "Coffee Brew Timer v4",                        date: "2026-10-31", url: BASE + "/brew-timer/coffee-brew-timer-v4.html" },
   { id: "yuhi-lp-cf",         tag: "夕日の歌",     title: "夕日の歌 出版応援プロジェクト", desc: "クラウドファンディングLP（仮のページ・数字はダミー）", url: "https://sensational-crisp-d5caa7.netlify.app" },
   { id: "yuhi-lp-movie",      tag: "夕日の歌",     title: "夕日の歌 映画サイト版",  desc: "出版応援プロジェクトLP（仮のページ・内容はダミー）", url: "https://joyful-starlight-f42212.netlify.app" },
   { id: "kajimachi",          tag: "夕日の歌",     title: "梶町よん 公式サイト",    desc: "仮のページ（内容は確定前）",                   url: "https://spontaneous-queijadas-1551b4.netlify.app" },
   { id: "yuhi-kiku",          tag: "夕日の歌",     title: "朗読を聴く",             desc: "夕日の歌の朗読プレーヤー（仮のページ）",       url: "https://spontaneous-queijadas-1551b4.netlify.app/kiku/" },
-  { id: "merkaba",            tag: "宇宙・幾何",   title: "MERKABA",             desc: "Stella Octangula / Sacred Geometry 02",        url: BASE + "/merkaba/" },
-  { id: "vector-equilibrium", tag: "宇宙・幾何",   title: "VECTOR EQUILIBRIUM",  desc: "ベクトル平衡体",                               url: BASE + "/vector-equilibrium/" },
-  { id: "e8-motion",          tag: "宇宙・幾何",   title: "E8 Motion",           desc: "cosmos / e8-motion",                           url: BASE + "/cosmos/e8-motion/" },
-  { id: "cosmic-web",         tag: "宇宙・幾何",   title: "Cosmic Web",          desc: "宇宙の大規模構造シミュレーター",               url: BASE + "/cosmic-web/" },
-  { id: "black-hole",         tag: "宇宙・幾何",   title: "Gargantua",           desc: "ブラックホール・シミュレーター",               url: BASE + "/black-hole/" },
-  { id: "chaos-curves",       tag: "宇宙・幾何",   title: "Chaos Curves",        desc: "カオスの曲線",                                 url: BASE + "/chaos-curves/" },
-  { id: "reentry",            tag: "宇宙ミッション", title: "REENTRY",           desc: "大気圏再突入",                                 url: BASE + "/Reentry/" },
-  { id: "artemis2",           tag: "宇宙ミッション", title: "ARTEMIS II",        desc: "Utility AI ミッション・シミュレーション",      url: BASE + "/NASAArtemis2/" },
-  { id: "sakiku-demo",        tag: "サイトデザイン", title: "左菊 デザイン検証",  desc: "SAKIKU DESIGN STUDY",                          url: BASE + "/sakiku-demo/" },
-  { id: "my-hp",              tag: "サイトデザイン", title: "橘 凛 — AI Engineer", desc: "ホームページの習作",                          url: "https://my-hp-chi.vercel.app" },
+  { id: "merkaba",            tag: "宇宙・幾何",   title: "MERKABA",             desc: "Stella Octangula / Sacred Geometry 02",        date: "2026-05-05", url: BASE + "/merkaba/" },
+  { id: "vector-equilibrium", tag: "宇宙・幾何",   title: "VECTOR EQUILIBRIUM",  desc: "ベクトル平衡体",                               date: "2026-05-03", url: BASE + "/vector-equilibrium/" },
+  { id: "e8-motion",          tag: "宇宙・幾何",   title: "E8 Motion",           desc: "cosmos / e8-motion",                           date: "2026-10-13", url: BASE + "/cosmos/e8-motion/" },
+  { id: "cosmic-web",         tag: "宇宙・幾何",   title: "Cosmic Web",          desc: "宇宙の大規模構造シミュレーター",               date: "2026-04-15", url: BASE + "/cosmic-web/" },
+  { id: "black-hole",         tag: "宇宙・幾何",   title: "Gargantua",           desc: "ブラックホール・シミュレーター",               date: "2026-04-13", url: BASE + "/black-hole/" },
+  { id: "chaos-curves",       tag: "宇宙・幾何",   title: "Chaos Curves",        desc: "カオスの曲線",                                 date: "2026-04-08", url: BASE + "/chaos-curves/" },
+  { id: "reentry",            tag: "宇宙ミッション", title: "REENTRY",           desc: "大気圏再突入",                                 date: "2026-04-09", url: BASE + "/Reentry/" },
+  { id: "artemis2",           tag: "宇宙ミッション", title: "ARTEMIS II",        desc: "Utility AI ミッション・シミュレーション",      date: "2026-04-08", url: BASE + "/NASAArtemis2/" },
+  { id: "sakiku-demo",        tag: "サイトデザイン", title: "左菊 デザイン検証",  desc: "SAKIKU DESIGN STUDY",                          date: "2026-05-03", url: BASE + "/sakiku-demo/" },
+  { id: "my-hp",              tag: "サイトデザイン", title: "橘 凛 — AI Engineer", desc: "ホームページの習作",                          date: "2026-04-01", url: "https://my-hp-chi.vercel.app" },
 ];
+
+WORKS.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
 const grid = document.getElementById("grid");
 const nav = document.getElementById("nav");
@@ -143,6 +149,7 @@ for (const w of WORKS) {
   const card = document.createElement("article");
   card.className = "card";
   card.dataset.tag = w.tag;
+  card.dataset.kind = w.kind || "";
 
   const open = document.createElement("a");
   open.className = "open";
@@ -167,7 +174,14 @@ for (const w of WORKS) {
   foot.className = "foot";
   const tag = document.createElement("span");
   tag.className = "tag";
-  tag.textContent = w.tag;
+  tag.textContent = w.kind ? w.kind + "・" + w.tag : w.tag;
+  if (w.date) {
+    const d = document.createElement("time");
+    d.className = "date";
+    d.dateTime = w.date;
+    d.textContent = w.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1.$2.$3");
+    tag.append(" ", d);
+  }
   const btn = document.createElement("button");
   btn.className = "share";
   btn.type = "button";
@@ -182,21 +196,25 @@ for (const w of WORKS) {
 function filter(tag) {
   let shown = 0;
   for (const card of grid.children) {
-    card.hidden = tag !== "すべて" && card.dataset.tag !== tag;
+    card.hidden = tag !== "すべて" && card.dataset.tag !== tag && card.dataset.kind !== tag;
     if (!card.hidden) shown++;
   }
   for (const b of nav.children) b.setAttribute("aria-pressed", String(b.textContent === tag));
   document.getElementById("count").textContent = shown + " 本";
 }
 
-for (const tag of ["すべて", ...new Set(WORKS.map(w => w.tag))]) {
+for (const tag of ["すべて", "マップ", "ゲーム", ...new Set(WORKS.map(w => w.tag))]) {
   const b = document.createElement("button");
   b.type = "button";
   b.textContent = tag;
-  b.addEventListener("click", () => filter(tag));
+  b.addEventListener("click", () => {
+    filter(tag);
+    history.replaceState(null, "", tag === "すべて" ? location.pathname : "#" + encodeURIComponent(tag));
+  });
   nav.append(b);
 }
-filter("すべて");
+const start = decodeURIComponent(location.hash.slice(1));
+filter([...nav.children].some(b => b.textContent === start) ? start : "すべて");
 </script>
 </body>
 </html>
